@@ -1,3 +1,5 @@
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24920414.svg)](https://doi.org/10.5281/zenodo.24920414)
+
 # The Antipodal Square-Well Mechanism in Appended Legendre & Modified Jacobi Sequences (LABS Archive, L = 528–2000)
 
 Standalone public release of the manuscript, formal proofs, zero-dependency pure-Python exact integer verifiers, GPU discovery/analysis scripts, and **1,075 independently certified Low Autocorrelation Binary Sequences (LABS)** across $L \in [528, 2000]$ (computed in ~20 minutes on a single 8 GB laptop GPU).
