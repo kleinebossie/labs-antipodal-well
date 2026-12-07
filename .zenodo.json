@@ -1,0 +1,24 @@
+{
+  "title": "The Antipodal Square-Well Mechanism in Appended Legendre and Modified Jacobi Sequences and a Certified LABS Archive for L = 528..2000",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "creators": [
+    {
+      "name": "Bos, Joe",
+      "affiliation": "Independent Researcher"
+    }
+  ],
+  "description": "Self-contained research package, compiled LaTeX preprint, pure-Python exact integer verifiers, GPU discovery/analysis scripts, and 1,075 independently certified binary sequences for the Low Autocorrelation Binary Sequences (LABS) problem (L = 528..2000), together with formal analysis of the Antipodal Square-Well Mechanism for both Legendre and Modified Jacobi sequences. Dual-licensed: CC BY 4.0 for manuscript, figures, and datasets; MIT License for software/code (see LICENSE).",
+  "license": "cc-by-4.0",
+  "keywords": [
+    "Low Autocorrelation Binary Sequences",
+    "LABS",
+    "merit factor",
+    "Legendre sequences",
+    "Modified Jacobi sequences",
+    "combinatorial optimization",
+    "aperiodic autocorrelation"
+  ],
+  "version": "1.0.0",
+  "language": "eng"
+}

@@ -1,0 +1,315 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{caption}
+\usepackage{placeins}
+\widowpenalty=10000
+\clubpenalty=10000
+
+% Works both inside paper/ and in a flat arXiv submission tarball
+\graphicspath{{./}{./figures/}{../results/}}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!45!black,
+  urlcolor=blue!65!black
+}
+
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\Ianti}{I_{\mathrm{anti}}}
+\newcommand{\FBCJ}{F_{\mathrm{BCJ}}}
+\DeclareMathOperator{\Skew}{Skew}
+
+\title{\textbf{The Antipodal Square-Well Mechanism in Appended Legendre and Modified Jacobi Sequences and a Certified LABS Archive for $L \in [528, 2000]$}}
+
+\author{Joe Bos\\
+\small Independent Researcher\\
+\small Public Release: \url{https://github.com/kleinebossie/labs-antipodal-well}}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study the Low Autocorrelation Binary Sequences (LABS) problem for $528 \le L \le 2000$ and asymptotically up to $L = 211{,}575$. First, for cyclically shifted, appended Legendre sequences of odd prime period $p$, shift $r = \lfloor fp \rfloor \ge 1$, and length $L = \lfloor (1+t)p \rfloor > p$ ($0 < t < \tfrac{1}{2} - f$), we prove unconditionally that the disjoint antipodal 4-point pairing sum $\mathcal{A}(i)$ inside the single-bit flip energy change $\Delta E(i)/(4L)$ forms an exact 3-level step function jumping on the \emph{Antipodal Overlap Window} $\Ianti = [2p - L - 2r + 1,\, p - 2r]$, and generalize this normalized step to modified Jacobi sequences ($N = pq$). Conditional on mesoscopic residual continuity (verified across six primes up to $p = 20{,}021$), the local mean flip barrier drops discontinuously by $-\frac{2(t+f)}{1+t}$ and $-\frac{1-2f}{1+t}$ at the edges—giving symmetric $-0.5273$ cliffs and an observed $\approx 2{:}1$ square well at the Borwein--Choi--Jedwab (BCJ) optimum. Combined with an asymptotic opposite-sign skewness symmetry ($\Skew(\Delta E \mid \Ianti) \approx -c\,\chi_N(-1)$), this explains Baden's (2011) $\approx 6.3758$ Legendre limit ($>99.5\%$ of flips in $\Ianti$), opposite-class/twin-prime Jacobi underperformance, and same-class ($p \equiv q \pmod 4$) modified Jacobi reaching $F \approx 6.447\text{--}6.449$ at $L \approx 205{,}700$ (Baden's $\approx 6.4382$ limit). Second, we release a pure-Python integer-certified archive of \textbf{1,075} sequences ($L \in [528, 2000]$) beating published search tables (13 records), the open $537\text{--}566$ gap (21/30), and the consistent $\sigma_0 \in \{\pm 1\}$ BCJ Legendre baseline (816 $> \FBCJ$, 323 $> 6.3758$, 26 $> 6.4382$).
+\end{abstract}
+
+\section{Introduction}
+Finding a binary sequence $S = (s_0, s_1, \dots, s_{L-1}) \in \{-1, +1\}^L$ ($L \ge 2$) that minimizes the aperiodic autocorrelation sidelobe energy
+\begin{equation}
+E(S) = \sum_{k=1}^{L-1} C_k^2, \qquad C_k = \sum_{j=0}^{L-1-k} s_j s_{j+k},
+\end{equation}
+or equivalently maximizes Golay's merit factor $F(S) = L^2 / (2 E(S))$~\cite{Golay1972}, is a longstanding combinatorial optimization problem with applications in pulse-compression radar, sonar, wireless synchronization, the Bernasconi Ising spin-glass model in statistical physics, and classical-versus-quantum optimization benchmarks (e.g., QAOA). Every $C_k$ and $E(S)$ is an exact integer, and $F(S)$ is an exact rational number.
+
+Exhaustive branch-and-bound has established exact global optima only for $L \le 66$ (general sequences; OEIS \texttt{A102780}, with $E(66)=257$) and odd $L \le 119$ within the skew-symmetric subspace~\cite{PackebuschMertens2016}, while community archives such as \texttt{git\_labs}~\cite{BoskovicGitLabs} track heuristic records at intermediate lengths. For $L \in [450, 527]$ and $L = 573$, heuristic and multi-GPU supercomputer searches~\cite{Dimitrov2022,Psenicnik2025,Psenicnik2026} achieved $F > 7.1$, and single-GPU record continuation~\cite{Dayan2026} extended those basins to $L \in [528, 536]$ and $L \in [567, 586]$, explicitly leaving $L \in [537, 566]$ and $L \ge 587$ open above the classical appended Legendre construction.
+
+On the analytical side, H{\o}holdt and Jensen~\cite{HoholdtJensen1988} proved that quarter-rotated Legendre sequences achieve an asymptotic merit factor of $6$, and Xiong and Hall~\cite{XiongHall2011} established the same asymptotic value $6$ for broader unappended and even-length ($2pq$) modifications of modified Jacobi sequences. Borwein, Choi, and Jedwab~\cite{BorweinChoiJedwab2004} (surveyed in~\cite{BorweinFergusonKnauer2008}) conjectured—conditional on a character-sum hypothesis—that periodically appended rotated Legendre and modified Jacobi sequences achieve the asymptotic merit factor $\FBCJ = 6.3420617198\dots$, the largest real root of $29x^3 - 249x^2 + 417x - 27 = 0$, at optimal shift $f^* \approx 0.221086$ and extension $t^* \approx 0.057828$ satisfying $4f^* + 2t^* = 1$; this asymptotic limit was subsequently proved rigorously by Jedwab, Katz, and Schmidt~\cite{JedwabKatzSchmidt2013JCTA,JedwabKatzSchmidt2013AdvMath}. On the numerical optimization side, Baden~\cite{Baden2011} introduced an $O(L \log L)$ FFT single-flip steep-descent method and demonstrated empirically that steep descent lifts appended Legendre sequences to an apparent asymptotic merit factor of $\approx 6.3758$, two-prime modified Jacobi sequences to $\approx 6.4382$, and slowly converging three- and four-prime Jacobi sequences potentially higher still (without publishing an archived bitstring table). However, the exact spatial and algebraic mechanism governing which indices destabilize, why prime class $p \bmod 4$ (and composite parity $\chi_{pq}(-1)$) controls the uplift, and why modified Jacobi surpasses Legendre remained uncharacterized.
+
+\section{The Antipodal Square-Well Mechanism}
+
+Let $p$ be an odd prime, let $\left(\frac{n}{p}\right) \in \{-1, 0, +1\}$ denote the Legendre symbol, and define $\chi_p : \mathbb{Z}/p\mathbb{Z} \to \{-1,+1\}$ by $\chi_p(n) = \left(\frac{n}{p}\right)$ for $n \not\equiv 0 \pmod p$ and $\chi_p(0) = \sigma_0 \in \{-1,+1\}$. Given $f \in (0, \tfrac{1}{2})$ and $t \in (0, \tfrac{1}{2}-f)$, set $r = \lfloor fp \rfloor \ge 1$, $L = \lfloor (1+t)p \rfloor > p$, and $s_i = \chi_p(r+i \bmod p)$ for $0 \le i \le L-1$ (with $s_m = 0$ outside $[0, L-1]$). Denote by $\Delta E(i) = E(S^{(i)}) - E(S)$ the exact integer energy change from flipping $s_i \mapsto -s_i$.
+
+\subsection{Exact Flip Decomposition and Global Mean Identity}
+
+\begin{lemma}[Exact Single-Bit Flip Energy Formula — Unconditional]\label{lem:flip}
+For any $S \in \{-1,+1\}^L$ ($L \ge 2$) and any $0 \le i \le L-1$,
+\begin{equation}
+\Delta E(i) = 4(L-1) + 8 A_i - 4 s_i W_i,
+\end{equation}
+where $A_i = \sum_{k=1}^{\min(i, L-1-i)} s_{i-k} s_{i+k}$ and $W_i = \sum_{k=1}^{L-1} C_k (s_{i-k} + s_{i+k})$.
+\end{lemma}
+\begin{proof}
+Flipping $s_i \mapsto -s_i$ shifts each $C_k$ by $\delta C_k = -2 s_i (s_{i-k} + s_{i+k})$. Expanding $\Delta E(i) = \sum_{k=1}^{L-1}(2 C_k \delta C_k + (\delta C_k)^2)$ yields $-4 s_i W_i + 4 \sum_{k=1}^{L-1}(s_{i-k}^2 + s_{i+k}^2 + 2 s_{i-k} s_{i+k})$. Since $s_{i-k}^2 = 1$ for $1 \le k \le i$ and $s_{i+k}^2 = 1$ for $1 \le k \le L-1-i$, their sum equals $L - 1$, while $s_{i-k} s_{i+k}$ is nonzero precisely for $1 \le k \le \min(i, L-1-i)$, giving $8 A_i$.
+\end{proof}
+
+\begin{theorem}[Exact Global Mean Barrier Identity — Unconditional]\label{thm:mean}
+For every $S \in \{-1,+1\}^L$ with $L \ge 2$,
+\begin{equation}
+\frac{1}{L}\sum_{i=0}^{L-1}\frac{\Delta E(i)}{4L} = \frac{L-1}{L} - \frac{1}{F(S)} + \frac{2}{L^2}\sum_{m=1}^{\lfloor (L-1)/2 \rfloor} C_{2m},
+\qquad \left|\frac{2}{L^2}\sum_{m=1}^{\lfloor (L-1)/2 \rfloor} C_{2m}\right| \le \frac{1}{\sqrt{L \cdot F(S)}}.
+\end{equation}
+In particular, for any sequence family with $F(S) \to \FBCJ = 6.3420617198\dots$, the global average normalized flip barrier converges to $1 - 1/\FBCJ = 0.84232257\dots$.
+\end{theorem}
+\begin{proof}
+Summing over $i$ gives $\sum_{i=0}^{L-1} s_i W_i = \sum_{k=1}^{L-1} C_k(C_k + C_k) = 2 E(S)$ and $\sum_{i=0}^{L-1} A_i = \sum_{m=1}^{\lfloor (L-1)/2 \rfloor} C_{2m}$ (every even-separation pair $(a,b)$ with $b-a=2m$ appears once at midpoint $i=(a+b)/2$). Dividing Lemma~\ref{lem:flip} by $4L^2$ gives the identity; Cauchy--Schwarz yields $\left|\frac{2}{L^2}\sum C_{2m}\right| \le \frac{2}{L^2}\sqrt{\frac{L}{2}\sum C_{2m}^2} \le \frac{2}{L^2}\sqrt{\frac{L}{2} E(S)} = (L \cdot F(S))^{-1/2}$.
+\end{proof}
+
+\subsection{Exact 3-Level Disjoint Antipodal Step Function and Conditional Cliff}
+
+Define the \emph{Antipodal Overlap Window} as the additive negation modulo $p$ of the wrapped boundary segment $[r,\, r + L - 1 - p]$:
+\begin{equation}
+\Ianti = \bigl[\, 2p - L - 2r + 1,\; p - 2r \,\bigr], \qquad |\Ianti| = L - p.
+\end{equation}
+Under $0 < t < \tfrac{1}{2}-f$ (with $r = \lfloor fp \rfloor \ge 1$ and $L = \lfloor (1+t)p \rfloor > p$), since $2p - L - 2r + 1 - (L - p) = 3p - 2L - 2r + 1 \ge (1 - 2t - 2f)p + 1 > 0$ and $r + L - 1 < \tfrac{3}{2}p < 2p$, $\Ianti$ lies strictly inside the non-wrapped interior $[L-p,\, p-1]$ and avoids the unique zero-residue index $i_0 = p - r > p - 2r$.
+
+\begin{theorem}[Exact Global 3-Level Disjoint Antipodal Pairing Step Function — Unconditional]\label{thm:step}
+Assume $f \in (0, \tfrac{1}{2})$ and $0 < t < \tfrac{1}{2} - f$ with $r = \lfloor fp \rfloor \ge 1$ and $L = \lfloor (1+t)p \rfloor > p$. Expand $s_i W_i = T_L(i) + T_R(i)$, where $T_L(i) = \sum_{k=1}^{i}\sum_{j=0}^{L-1-k} s_i s_{i-k} s_j s_{j+k}$ and $T_R(i) = \sum_{k=1}^{L-1-i}\sum_{j=0}^{L-1-k} s_i s_{i+k} s_j s_{j+k}$. Partition $(k,j)$ into three strictly disjoint sets:
+\begin{enumerate}
+\item Identity pairings $\mathcal{P}_{\mathrm{id}}(i)$: $j = i - k$ in $T_L(i)$, $j = i$ in $T_R(i)$, summing to $\mathcal{I}(i) = L - 1$.
+\item Disjoint antipodal pairings $\mathcal{P}_{\mathrm{anti}}(i)$: $r+j \equiv -(r+i) \pmod p$ with $j \ne i-k$ in $T_L(i)$; $r+j+k \equiv -(r+i) \pmod p$ with $j \ne i$ in $T_R(i)$, with sum $\mathcal{A}(i)$.
+\item Non-paired residual terms $\mathcal{P}_{\mathrm{res}}(i)$: all remaining pairs, with sum $\mathcal{R}(i)$.
+\end{enumerate}
+Then for every index $i \in [0, L-1] \setminus \{i_0\}$ (with $i_0 = p - r$):
+\begin{enumerate}
+\item[(i)] Every pair in $\mathcal{P}_{\mathrm{anti}}(i)$ avoiding $0 \pmod p$ contributes $\chi_p(-1)^2 = +1$ identically for both $p \equiv 1$ and $p \equiv 3 \pmod 4$.
+\item[(ii)] Accounting explicitly for the excluded identity-overlap lag ($k = |i - j^*|$ per active $j^* \in \{p-2r-i,\; 2p-2r-i\} \cap [0, L-1]$) and the at-most-one antipodal pair touching $0 \pmod p$ (which contributes $\varepsilon_i = 0$ identically when $p \equiv 1 \pmod 4$ and $\varepsilon_i \in \{0, -2\}$ when $p \equiv 3 \pmod 4$), $\mathcal{A}(i)$ forms a global 3-level step function:
+\begin{equation}
+\mathcal{A}(i) = \begin{cases}
+(p - 2r - 1) + \varepsilon_i, & 0 \le i \le 2p - L - 2r,\\
+(2L - p - 4) + \varepsilon_i, & i \in \Ianti,\\
+(2L - 2p + 2r - 3) + \varepsilon_i, & p - 2r + 1 \le i \le L - 1.
+\end{cases}
+\end{equation}
+\end{enumerate}
+Consequently, $\mathcal{A}(i)/L$ jumps upward upon entering $\Ianti$ by
+\begin{equation}
+\Delta_{\mathrm{left}}\!\left(\frac{\mathcal{A}}{L}\right) = +\frac{2(t+f)}{1+t} + O(p^{-1}), \qquad
+\Delta_{\mathrm{right}}\!\left(\frac{\mathcal{A}}{L}\right) = +\frac{1-2f}{1+t} + O(p^{-1}).
+\end{equation}
+\end{theorem}
+\begin{proof}
+In $T_L(i)$, setting $j^* = j$ with $r+j^* \equiv -(r+i) \pmod p$ forces $r+j^*+k \equiv -(r+i-k) \pmod p$; in $T_R(i)$, setting $j^* = j+k$ with $r+j^* \equiv -(r+i) \pmod p$ forces $r+j \equiv -(r+i+k) \pmod p$. Away from $0 \pmod p$, each product therefore equals $\chi_p(-1)^2 = +1$. Because $r + L - 1 < 2p$, the residue $0 \pmod p$ occurs at the unique index $i_0 = p - r$. When $i - k = i_0$ in $T_L(i)$, the paired index $j^* + k$ simultaneously hits $i_0$ (as $-(0) \equiv 0 \pmod p$); symmetrically, when $i + k = i_0$ in $T_R(i)$, the paired index $j = j^* - k$ simultaneously hits $i_0$. Any such zero-residue term contributes $\chi_p(r+i)\chi_p(-(r+i))\sigma_0^2 = \chi_p(-1)$ instead of $+1$, so $\varepsilon_i = 0$ identically for $p \equiv 1 \pmod 4$. For $p \equiv 3 \pmod 4$, only $k = |i - i_0|$ can touch $i_0$, and when $i < i_0$ (including all $i \in \Ianti$, where both $j_1$ and $j_2$ are active), $j_1 - (i_0 - i) = (p - 2r - i) - (p - r - i) = -r < 0$ is strictly out of bounds, so only $j_2$ can hit $i_0$ (while for $i > i_0$, only $j_2$ is active). Thus at most one $(k, j^*)$ pair ever touches $i_0$, giving $\varepsilon_i \in \{0, -2\}$.
+
+Solutions to $j \equiv -2r - i \pmod p$ are $j_m = mp - 2r - i$; $j_0 < 0$ (as $r \ge 1$) and $j_3 \ge 3p - 2r - (L-1) > L - 1$ (as $t < \tfrac{1}{2}-f \implies 2 - 2f - 2t > 1$), leaving only $j_1 = p - 2r - i$ and $j_2 = 2p - 2r - i$. Since $i = j_1 \iff 2i = p - 2r$ has no integer solution (odd $p$) and $i = j_2 \iff i = p - r = i_0$, we have $j^* \ne i$ for every $i \ne i_0$. For each active $j^* \in \{j_1, j_2\} \cap [0, L-1]$, $T_L(i)$ admits $1 \le k \le \min(i, L-1-j^*)$ and $T_R(i)$ admits $1 \le k \le \min(L-1-i, j^*)$, with exactly one identity-overlap lag ($k = i-j^*$ if $j^* < i$, or $k = j^*-i$ if $j^* > i$) excluded. Since $j_1 = p - 2r - i \le p - 2 < L - 1$ and $j_2 = 2p - 2r - i \ge 2p - L - 2r + 1 > 0$, both $j_1, j_2 \in [0, L-1]$ hold iff $j_1 \ge 0$ and $j_2 \le L-1$, i.e., iff $i \in \Ianti$. Evaluating $\min(i, L-1-j^*) + \min(L-1-i, j^*) - 1$ in each region using $i+j_1 = p-2r < L-1$ and $i+j_2 = 2p-2r > L-1$ gives $p-2r-1$ (left), $(i+j_1-1) + (2L-2-j_2-i-1) = 2L-p-4$ (inside $\Ianti$), and $2L-2p+2r-3$ (right). Subtracting and dividing by $L = (1+t)p + O(1)$ completes the proof.
+\end{proof}
+
+\begin{remark}[Generalization to Modified Jacobi Sequences of Period $N = pq$]\label{rem:jacobi}
+Let $N = pq$ ($p < q$ odd primes) and define the Jacobi character $\chi_{pq}(n) = \left(\frac{n}{p}\right)\left(\frac{n}{q}\right)$ for $\gcd(n, N) = 1$. An appended shifted modified Jacobi sequence of period $N$ sets $s_i = \chi_{pq}(r+i)$ whenever $\gcd(r+i, N) = 1$, and constant signs $(s_p, s_q, s_0) \in \{\pm 1\}^3$ on zero divisors ($p \mid (r+i)$ or $q \mid (r+i)$). For every coprime index $i$ ($\gcd(r+i, N) = 1$), $\chi_{pq}(-x) = \chi_{pq}(-1)\chi_{pq}(x)$ with $\chi_{pq}(-1)^2 = +1$ holds on all units modulo $N$, while at most $O(L(p^{-1}+q^{-1}))$ lags $k$ in $\mathcal{P}_{\mathrm{anti}}(i)$ touch a zero divisor. Dividing by $L$, the normalized pairing sum $\mathcal{A}(i)/L$ obeys Theorem~\ref{thm:step} with $p$ replaced by $N = pq$ up to $O(p^{-1}+q^{-1})$, which vanishes as $p, q \to \infty$. Likewise, for any coprime index ($\gcd(r+i, N) = 1$), extending the Fourier completion of $A_i$ in Proposition~\ref{prop:cliff} to $N = pq$ gives $2 A_i / L = O(N^{-1/2}\log N + p^{-1} + q^{-1})$: excluding the $O(L(p^{-1}+q^{-1}))$ zero-divisor lags, each frequency $1 \le \ell < N$ factors via the Chinese Remainder Theorem into prime-modulus sums, bounded by $2\sqrt{p}\cdot 2\sqrt{q} = 4\sqrt{N}$ when $\gcd(\ell, N) = 1$ (Weil's hybrid bound) and by $O(\sqrt{q})$ or $O(\sqrt{p})$ when $p \mid \ell$ or $q \mid \ell$ (where the factor with trivial additive character evaluates to $-\left(\frac{-1}{\cdot}\right) = O(1)$ since $\gcd(r+i, N) = 1$).
+\end{remark}
+
+\begin{proposition}[Conditional Mesoscopic Barrier Cliff]\label{prop:cliff}
+Let $e(z) = e^{2\pi i z}$, and for any mesoscopic window width $h = h(p)$ satisfying $1 \ll h \ll p$ (e.g., $h = \lfloor L^{2/3} \rfloor$) and any function $g$ on $\{0,\dots,L-1\}$, define the one-sided mesoscopic averages immediately left and right of an integer cut $m$ by $\overline{g}_-(m) = \frac{1}{h}\sum_{i=m-h}^{m-1} g(i)$ and $\overline{g}_+(m) = \frac{1}{h}\sum_{i=m}^{m+h-1} g(i)$. At the exact non-straddling boundary indices $m_{\mathrm{left}} = 2p - L - 2r + 1$ and $m_{\mathrm{right}} = p - 2r + 1$ of $\Ianti = [m_{\mathrm{left}},\, m_{\mathrm{right}} - 1]$, define the inward-minus-outward jumps $\Delta_{\mathrm{left}}(\overline{g}) = \overline{g}_+(m_{\mathrm{left}}) - \overline{g}_-(m_{\mathrm{left}})$ and $\Delta_{\mathrm{right}}(\overline{g}) = \overline{g}_-(m_{\mathrm{right}}) - \overline{g}_+(m_{\mathrm{right}})$. \textbf{Assuming} the non-paired residual local average $\overline{\mathcal{R}}/L$ has zero jump discontinuity across $m_{\mathrm{left}}$ and $m_{\mathrm{right}}$, the local mean flip barrier $\overline{\Delta E}/(4L)$ drops discontinuously upon entering $\Ianti$ by
+\begin{equation}
+\Delta_{\mathrm{left}}\!\left(\frac{\overline{\Delta E}}{4L}\right) = -\frac{2(t+f)}{1+t} + o(1), \qquad
+\Delta_{\mathrm{right}}\!\left(\frac{\overline{\Delta E}}{4L}\right) = -\frac{1-2f}{1+t} + o(1).
+\end{equation}
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:flip} and $\mathcal{I}(i) = L-1$, $\Delta E(i)/(4L) = -\mathcal{A}(i)/L - \mathcal{R}(i)/L + 2 A_i / L$. Since $i_0 = p-r$ lies at distance $\Theta(p)$ outside $\Ianti$, for every $i$ in the mesoscopic edge windows we have $M_i = \min(i, L-1-i) < p$ and at most two lags hit $0 \pmod p$. Fourier completion gives
+\[
+A_i = \frac{1}{p}\sum_{\ell=0}^{p-1}\left(\sum_{k=1}^{M_i} e\!\left(-\frac{\ell k}{p}\right)\right)\left(\sum_{n=0}^{p-1}\left(\frac{(r+i)^2 - n^2}{p}\right) e\!\left(\frac{\ell n}{p}\right)\right) + O(1).
+\]
+For $\ell = 0$, the complete quadratic sum equals $-\left(\frac{-1}{p}\right) = O(1)$. For $1 \le \ell \le p-1$, because $(r+i)^2 - n^2$ has $d = 2$ distinct roots modulo $p$ and $\ell n$ has degree $m = 1$, Weil's bound for hybrid multiplicative--additive character sums~\cite[Ch.~II, Theorem~2G, p.~45]{Schmidt1976} bounds each inner sum by $(d + m - 1)\sqrt{p} = 2\sqrt{p}$. Summing $\sum_{\ell=1}^{p-1}\left|\sum_{k=1}^{M_i} e(-\ell k/p)\right| \ll p \log p$ gives $|A_i| = O(\sqrt{p}\log p)$, so $2 A_i / L = O(p^{-1/2}\log p) \to 0$. Combining with Theorem~\ref{thm:step} and the continuity hypothesis on $\overline{\mathcal{R}}/L$ yields the stated cliffs.
+\end{proof}
+
+Direct exact disjoint decomposition across six primes covering both $p \equiv 1$ and $p \equiv 3 \pmod 4$ in \texttt{verify\_theorem.py} confirms Theorem~\ref{thm:step} to the exact integer ($\max|\mathcal{A}(i) - \mathcal{A}_{\mathrm{theo}}| = 0$ for all four $p \equiv 1 \pmod 4$ primes $p = 2{,}017;\; 5{,}009;\; 10{,}009;\; 20{,}021$, and $\max|\mathcal{A}(i) - \mathcal{A}_{\mathrm{theo}}| = 2$ for $p = 5{,}003;\; 20{,}011 \equiv 3 \pmod 4$, matching $\varepsilon_i \in \{0, -2\}$). Because $\overline{\mathcal{R}}/L \approx -1.585$ is an $O(1)$ smooth background (larger in magnitude than $\mathcal{A}/L$, rather than vanishing), continuity across both edges is verified empirically up to finite-size $O(h^{-1/2})$ fluctuations: $|\Delta_L(\overline{\mathcal{R}}/L)| / |\Delta_R(\overline{\mathcal{R}}/L)| = 0.0181/0.0341$ ($p=2{,}017$), $0.0178/0.0353$ ($p=5{,}003$), $0.0126/0.0136$ ($p=5{,}009$), $0.0208/0.0098$ ($p=10{,}009$), $0.0008/0.0001$ ($p=20{,}011$), and $0.0140/0.0141$ ($p=20{,}021$). Across six symmetric and asymmetric $(t,f)$ pairs at $p = 100{,}049$ and $p = 200{,}009$, Proposition~\ref{prop:cliff} matches exact \texttt{float64} edge jumps to within $0.0004\text{--}0.0220$.
+
+\begin{samepage}
+\begin{corollary}[Symmetry and Observed $\approx 2{:}1$ Square Well at the BCJ Optimum]\label{cor:bcj}
+At the BCJ optimal relation $4f^* + 2t^* = 1$ ($t^* \approx 0.057828$, $f^* \approx 0.221086$~\cite{BorweinChoiJedwab2004,JedwabKatzSchmidt2013JCTA}), $\Ianti / L \to \bigl[\frac{1}{2(1+t^*)},\, 1 - \frac{1}{2(1+t^*)}\bigr] \approx [0.4727,\, 0.5273]$, centered on $i/L = \tfrac{1}{2}$ with width $5.47\%$, and both analytical cliff depths are equal:
+\begin{equation}
+\Delta_{\mathrm{left}} = \Delta_{\mathrm{right}} = -\frac{1+2t^*}{2(1+t^*)} \approx -0.5273.
+\end{equation}
+Numerically, the exterior barrier immediately outside $\Ianti$ sits at $\approx +1.06$; subtracting $-0.527$ produces the empirically observed $\approx 2{:}1$ square well down to $\approx +0.53$ (Figure~\ref{fig:mechanism}).
+\end{corollary}
+\end{samepage}
+
+\begin{figure}[tp]
+\centering
+\includegraphics[width=\textwidth]{antipodal_mechanism.png}
+\caption{\textbf{Left:} Window-aligned 100-bin normalized flip barrier $\Delta E(i)/(4L)$ at $p = 100{,}049$ ($L = 105{,}834$) under $(t^*, f^*) = (0.057828, 0.221086)$, exhibiting the analytical $-0.5273$ cliff (observed $\approx 2{:}1$ drop from $+1.06$ to $+0.53$) precisely across $\Ianti = [0.4727, 0.5273]$ with zero bins straddling the edges. \textbf{Right:} Window-aligned negative-delta probability across all 144 primes in $[500, 1500]$ (optimal $\sigma_0 \in \{\pm 1\}$; finite-$p$ endpoints aligned to $[0.4727, 0.5273]$): $0.00\%$ of non-zero exterior bits have $\Delta E < 0$, while inside $\Ianti$ primes $p \equiv 1 \pmod 4$ exhibit $2.61\%$ vs.\ $0.16\%$ for $p \equiv 3 \pmod 4$ ($16.4\times$; $8.45\times$ at fixed $\sigma_0 = -1$).}
+\label{fig:mechanism}
+\end{figure}
+
+\section{Unified Empirical Skewness Symmetry and Asymptotic Scaling}
+
+Because antipodal pairings enter quadratically as $\chi_N(-1)^2 = +1$, opposite character parities share virtually identical interior mean ($\approx +0.530$) and standard deviation ($\approx 0.235$). Why, then, does steepest descent lift $p \equiv 1 \pmod 4$ Legendre and $p \equiv q \pmod 4$ modified Jacobi strongly, yet barely move $p \equiv 3 \pmod 4$ Legendre and opposite-class Jacobi?
+
+\begin{samepage}
+\paragraph{Empirical Law 1 (Asymptotic Opposite-Sign Skewness Symmetry — Conjectured).}
+\emph{Asymptotically (for large periods $N \gtrsim 5 \times 10^4$, verified across six large Legendre primes up to $L = 211{,}575$ and large modified Jacobi pairs up to $L = 210{,}409$, and in ensemble mean across all 144 primes in $[500, 1500]$), the standardized third central moment inside $\Ianti$ flips sign cleanly with the character parity $\chi_N(-1) \in \{+1, -1\}$:}
+\begin{equation}
+\Skew\bigl(\Delta E(i) \mid i \in \Ianti\bigr) \approx -c \cdot \chi_N(-1), \qquad c \approx 0.38\text{--}0.60.
+\end{equation}
+\emph{At small finite periods ($N < 15{,}000$), sample-skewness variance is substantial (e.g., $\operatorname{std} \approx 0.26$ across primes in $[500, 1500]$, and a single wrong-sign finite-$N$ fluctuation at twin prime $41 \times 43$ with $\Skew = -0.102$ in \texttt{modified\_jacobi\_analysis.json}). An analytical closed-form derivation of this asymptotic third moment remains open.}
+\end{samepage}
+
+\begin{table}[tp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.0pt}
+\caption{Uniform single-point $(t^*, f^*) = (0.057828, 0.221086)$ exact \texttt{float64} verification across all 10 large-period Legendre and Modified Jacobi benchmarks (every row is verified directly by \texttt{verify\_theorem.py}; $p = 50{,}021$ is additionally cross-checked via zero-FFT pure-\texttt{int64} direct summation). Legendre cliffs/skewness use fixed $\sigma_0 = -1$ and waterfalls select the better of $\sigma_0 \in \{\pm 1\}$ (breaking ties to $\sigma_0 = -1$); Modified Jacobi rows use fixed $(s_p, s_q, s_0) = (-1, +1, +1)$.}
+\label{tab:scaling}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Family & Period $N$ & $\chi_N(-1)$ & $L$ & $\Delta_L / \Delta_R$ & $\Skew$ & $F_{\mathrm{raw}} \to F_{\mathrm{wf}}$ & Flips (zd/in/out) \\
+\midrule
+Legendre $1\bmod 4$ & $50{,}021$ & $+1$ & $52{,}913$ & $-0.531 / -0.518$ & $-0.498$ & $6.3403 \to 6.3665$ & $0 / 57 / 0$ \\
+Legendre $1\bmod 4$ & $100{,}049$ & $+1$ & $105{,}834$ & $-0.533 / -0.527$ & $-0.463$ & $6.3423 \to 6.3751$ & $1 / 120 / 0$ \\
+Legendre $1\bmod 4$ & $150{,}001$ & $+1$ & $158{,}675$ & $-0.533 / -0.512$ & $-0.506$ & $6.3427 \to 6.3803$ & $0 / 201 / 1$ \\
+Legendre $1\bmod 4$ & $200{,}009$ & $+1$ & $211{,}575$ & $-0.529 / -0.533$ & $-0.490$ & $6.3379 \to 6.3762$ & $0 / 303 / 0$ \\
+Legendre $3\bmod 4$ & $200{,}003$ & $-1$ & $211{,}568$ & $-0.528 / -0.519$ & $+0.470$ & $6.3411 \to 6.3431$ & $1 / 26 / 0$ \\
+\midrule
+Mod.\ Jacobi $1,1$ & $433 \times 449$ & $+1$ & $205{,}659$ & $-0.521 / -0.523$ & $-0.597$ & $6.3427 \to \mathbf{6.4491}$ & $2 / 237 / 69$ \\
+Mod.\ Jacobi $3,3$ & $439 \times 443$ & $+1$ & $205{,}723$ & $-0.523 / -0.531$ & $-0.542$ & $6.3408 \to \mathbf{6.4468}$ & $0 / 211 / 87$ \\
+Mod.\ Jacobi twin & $227 \times 229$ & $-1$ & $54{,}989$ & $-0.507 / -0.506$ & $+0.397$ & $6.1398 \to 6.1716$ & $8 / 36 / 5$ \\
+Mod.\ Jacobi twin & $431 \times 433$ & $-1$ & $197{,}415$ & $-0.515 / -0.519$ & $+0.376$ & $6.2330 \to 6.2572$ & $12 / 142 / 12$ \\
+Mod.\ Jacobi $3,1$ & $443 \times 449$ & $-1$ & $210{,}409$ & $-0.513 / -0.517$ & $+0.500$ & $6.2373 \to 6.2579$ & $1 / 164 / 12$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:scaling} and Figure~\ref{fig:scaling} establish three distinct structural regimes:
+\begin{enumerate}
+\item \textbf{Legendre $p \equiv 1 \pmod 4$ ($\chi_p(-1)=+1$):} Under uniform $(t^*, f^*)$ steepest descent, $k(L) \approx 0.00125\,L$ bits flip with $>99.5\%$ (typically $100\%$) strictly inside $\Ianti$ ($303/303$ at $L=211{,}575$, $F = 6.3379 \to 6.3762$, $\Delta F = +0.0383$), explaining Baden's~\cite{Baden2011} $\approx 6.3758$ limit while compressing active flips into $5.47\%$ of the sequence ($\approx 18.3\times$ reduction). By contrast, Legendre $p \equiv 3 \pmod 4$ ($p = 200{,}003$) makes only $26$ non-zero flips ($+1$ zero-residue flip; $\Delta F = +0.0020$).
+\item \textbf{Opposite-Class and Twin-Prime Modified Jacobi ($p \not\equiv q \pmod 4$, $\chi_{pq}(-1) = -1$):} Every twin prime pair $q = p+2$ forces one prime $\equiv 1 \pmod 4$ and one $\equiv 3 \pmod 4$, hence $\chi_{pq}(-1) = -1$ and positive asymptotic skewness ($+0.38\text{ to }+0.50$). Two separate mechanisms keep these sequences well below same-class Jacobi: first, a large finite-size $O(1/p)$ raw merit-factor convergence deficit ($\FBCJ - F_{\mathrm{raw}} \approx 47/p$, e.g.\ $-0.202$ at $227\times 229$ and $-0.109$ at $431\times 433$, accounting for most of the gap below $6.342$); second, although they are not rigidly frozen like Legendre $3 \bmod 4$ (making $166\text{--}177$ total flips, or $154\text{--}176$ non-zero-divisor flips, at $L \approx 2 \times 10^5$, $\Delta F \approx +0.021\text{--}0.024$), their steep-descent uplift is still $\sim 4.5\times$ weaker than same-class Jacobi.
+\item \textbf{Same-Class Modified Jacobi ($p \equiv q \pmod 4$, $\chi_{pq}(-1) = +1$):} Both $(1,1)$ and $(3,3) \pmod 4$ pairs converge rapidly to $F_{\mathrm{raw}} \approx 6.342$, reproduce the exact $-0.527$ cliff and negative skewness ($-0.54\text{ to }-0.60$), and additionally exhibit $p$- and $q$-periodic sub-lattice negative-delta outliers in the exterior $[0.25, 0.47] \cup [0.53, 0.75]$ ($69\text{--}87$ exterior flips alongside $211\text{--}237$ interior flips at $L \approx 205{,}700$). These combined flips produce $\Delta F \approx +0.106$, lifting $F$ to $6.4468\text{--}6.4491$ and explaining Baden's~\cite{Baden2011} $\approx 6.4382$ modified-Jacobi limit.
+\end{enumerate}
+
+\begin{figure}[tp]
+\centering
+\includegraphics[width=\textwidth]{waterfall_scaling_law.png}
+\caption{\textbf{Left:} Uniform single-point $(t^*, f^*)$ steepest-descent scaling across 3.3 decades ($L = 106\text{--}211{,}575$) for Legendre ($p \equiv 1, 3 \pmod 4$) and Modified Jacobi ($\chi_{pq}(-1) = \pm 1$), benchmarked against $\FBCJ = 6.3421$ and Baden's~\cite{Baden2011} Legendre ($\approx 6.3758$) and Modified Jacobi ($\approx 6.4382$) limits (two small-$N$ twin-prime points lie below $y=5.48$ as noted). \textbf{Right:} Linear flip scaling $k(L) \approx 0.00125\,L$ for $L \ge 500$ ($p \equiv 1 \pmod 4$ vs.\ $\sim 10\times$ fewer flips for $p \equiv 3 \pmod 4$; lines broken across $k=0$ gaps, with all zero-flip lengths explicitly listed for both classes).}
+\label{fig:scaling}
+\end{figure}
+
+\section{Discovery Algorithms and Compute Budget}
+
+All experiments were executed on a single laptop GPU (NVIDIA RTX PRO 1000 Blackwell Generation, 8\,GB VRAM) and 16-core CPU using batched $O(L \log L)$ FFT single-flip evaluation via Lemma~\ref{lem:flip} (following Baden's FFT steep-descent formulation~\cite{Baden2011}), with every archived candidate independently re-certified in pure-Python integer arithmetic.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{End-to-end discovery and verification stages (\texttt{reproduce\_all.py --mode full}) on a single 8\,GB laptop GPU + 16-core CPU.}
+\label{tab:budget}
+\begin{tabularx}{\textwidth}{@{}llr>{\raggedright\arraybackslash}X@{}}
+\toprule
+Stage & Script & Time & Scope \& Core Operator \\
+\midrule
+0. BCJ $\pm 1$ base & \texttt{build\_bcj\_baseline\_528\_1100.py} & $< 0.2$\,m & Exhaustive $\sigma_0 \in \{\pm 1\}$ classical baseline on $L \in [528, 1100]$ \\
+1. Legendre WF & \texttt{legendre\_waterfall.py} & $\sim 1$\,m & $L \in [525, 1100]$, all nearby primes, wrap-flips + descent \\
+2. PMBC (Run-Shift) & \texttt{pmbc\_engine.py} & $\sim 7$\,m & $L \in [525, 599]$, beam $K{=}12$, ins/del + Run-Shift + descent \\
+3. PMBC (long) & \texttt{pmbc\_engine.py} & $\sim 4$\,m & $L \in [600, 1100]$, beam $K{=}6$, bidirectional ins/del + descent \\
+4. Extended frontier & \texttt{extend\_frontier\_1101\_2000.py} & $\sim 5$\,m & $L \in [1101, 2000]$, BCJ baseline + waterfalls + beam $K{=}5$ \\
+5. Modified Jacobi & \texttt{modified\_jacobi\_waterfall.py} & $\sim 2.3$\,m & 49 pairs $13 \le p < q < 160$, $p \equiv q \pmod 4$ + theory \\
+6. Theory \& verify & \texttt{derive\_midpoint\_mechanism.py}, etc. & $\sim 1.5$\,m & Scaling to $L{=}211{,}575$, \texttt{audit\_*}, \texttt{verify\_*}, plots \\
+\midrule
+\textbf{Total} & \texttt{reproduce\_all.py --mode full} & $\mathbf{\sim 20}$\,\textbf{m} & \textbf{1,075 certified sequences + all 3 figures + all proofs} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{enumerate}
+\item \textbf{Legendre Waterfall Sweep:} Sweeps all nearby primes (both $p \equiv 1$ and $p \equiv 3 \pmod 4$, both $\sigma_0 \in \{\pm 1\}$, plus periodic wrap-flips on $525\text{--}1100$) via \texttt{legendre\_waterfall.py} and \texttt{extend\_frontier\_1101\_2000.py}, followed by batched steepest descent.
+\item \textbf{Same-Class Modified Jacobi Waterfall Sweep:} Sweeps all 49 composite periods $N = pq$ with $13 \le p < q < 160$, $p \equiv q \pmod 4$, and $470 \le pq \le 2000$ across all eight $(s_p, s_q, s_0) \in \{\pm 1\}^3$ sign conventions and shifts in $[0.18N, 0.26N]$ via \texttt{modified\_\allowbreak jacobi\_\allowbreak waterfall.py}, followed by exact \texttt{float64} steepest descent. (Because unbalanced pairs with small $p$ suffer an $O(1/p)$ raw penalty at $L \le 2000$, all 61 resulting archived Modified Jacobi sequences arise from the single near-balanced pair $(p, q) = (37, 41)$, $N = 1{,}517$.)
+\item \textbf{Polished Multi-Neighborhood Beam Continuation (PMBC):} Implemented in \texttt{pmbc\_engine.py}, maintains a canonical top-$K$ diverse beam per length $L$ and sweeps bidirectionally, interleaving all-position single-bit insert/delete from $L \pm 1$ ($2(L+1)$ insertions / $L$ deletions), outer $\pm 2$ extensions, and (on $L \in [525, 599]$) exhaustive Run-Shift + Descent ($\sim 75{,}000$ phase-shift neighbors bridging $+264$ single-flip barriers via $+16$ saddles), immediately polished by steepest descent.
+\end{enumerate}
+
+\FloatBarrier
+\section{Independently Certified Archive (\texorpdfstring{$L \in [528, 2000]$}{L in [528, 2000]})}
+
+Every reported sequence in \texttt{results/NEW\_\allowbreak RECORDS.tsv} and all 1,074 beaten external reference bitstrings in \texttt{reference\_\allowbreak data/} were independently verified from scratch using pure-Python standard-library integer and \texttt{fractions.\allowbreak Fraction} arithmetic (via \texttt{certify\_\allowbreak all\_\allowbreak records.py --check} and \texttt{verify\_\allowbreak tsv.py}, which also assert exact metadata consistency between \texttt{world\_\allowbreak records\_\allowbreak beaten.json} and \texttt{NEW\_\allowbreak RECORDS.tsv}): \textbf{1,075 PASSED, 0 FAILED}.
+
+To ensure complete apples-to-apples transparency, we benchmark against \textbf{three distinct baseline tiers}: (i) published heuristic search tables~\cite{Dimitrov2022,Psenicnik2025,Psenicnik2026,Dayan2026}, (ii) a \textbf{consistent $\sigma_0 \in \{+1, -1\}$ classical unoptimized BCJ appended-Legendre baseline} across the entire range $L \in [528, 2000]$ (combining \texttt{mdayan8/legendre\_baseline.tsv}, which fixed $\sigma_0 = +1$, with our exhaustive $\sigma_0 \in \{\pm 1\}$ table \texttt{legendre\_\allowbreak baseline\_\allowbreak both\_\allowbreak signs\_\allowbreak 528\_\allowbreak 1100.tsv} and audited \texttt{legendre\_\allowbreak baseline\_\allowbreak 1101\_\allowbreak 2000.tsv}), and (iii) Baden's~\cite{Baden2011} non-archived steep-descent asymptotic benchmarks ($6.3758$ Legendre; $6.4382$ modified Jacobi). Categories in Table~\ref{tab:records} are strictly disjoint.
+
+\begin{table}[tp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Strictly disjoint certified breakdown across $L \in [528, 2000]$ (100\% pure-Python exact integer/rational verified against published search tables and the consistent $\sigma_0 \in \{\pm 1\}$ BCJ Legendre baseline). Exact counts exceeding $\FBCJ = 6.3420617198\dots$ are evaluated via $29F^3 - 249F^2 + 417F - 27 > 0$.}
+\label{tab:records}
+\begin{tabularx}{\textwidth}{@{}lrr>{\raggedright\arraybackslash}X@{}}
+\toprule
+Disjoint Benchmark Regime & Count & $> \FBCJ$ & Standout Certified Highlights \\
+\midrule
+Beat published search: \texttt{mdayan8}~\cite{Dayan2026} & \textbf{12} & 12 & $L{=}528$: $F{=}7.0585$ ($-92\,E$); $L{=}536$: $F{=}6.5212$ ($+0.1504\,F$, $-520\,E$) \\
+Beat published search: Dimitrov~\cite{Dimitrov2022} & \textbf{1} & 1 & $L{=}1006$: $E{=}79{,}491$, $F{=}6.365727$ vs.\ $6.3568^{\dagger}$ ($-112\,E$) \\
+Open gap $L \in [537, 566]$ (vs.\ BCJ $\pm 1$) & \textbf{21/30} & 10 & $L{=}564$: $F{=}6.4502$ ($-472\,E$); $L{=}566$: $F{=}6.4549$ ($-512\,E$) \\
+Open frontier $L \in [587, 674]$ (vs.\ BCJ $\pm 1$) & \textbf{40} & 18 & $L{=}589$: $F{=}6.4326$ ($-596\,E$); $L{=}639$: $F{=}6.3738$ ($-372\,E$) \\
+Open frontier $L \in [675, 1005]$ (vs.\ BCJ $\pm 1$) & \textbf{237} & 172 & $L{=}805$: $F{=}6.4291$ ($+0.1437\,F$, $-1152\,E$); $L{=}972$: $-1540\,E$ \\
+Open frontier $L \in [1007, 1100]$ (vs.\ BCJ $\pm 1$) & \textbf{40} & 4 & $L{=}1049$: $F{=}6.3449$; $L{=}1100$: $E{=}95{,}314$, $F{=}6.3474$ \\
+\midrule
+\textbf{Subtotal ($L = 528\text{--}1100$)} & \textbf{351} & \textbf{217} & 13 beat published search + 338 beat BCJ $\pm 1$ Legendre \\
+Extended $L \in [1101, 2000]$ (vs.\ BCJ $\pm 1$) & \textbf{724/900} & \textbf{599} & $L{=}1620$ (Jacobi $37{\times}41$): $F{=}\mathbf{6.4481}$; $L{=}1743$: $-3692\,E$ \\
+\midrule
+\textbf{Grand Total ($L = 528\text{--}2000$)} & \textbf{1,075} & \textbf{816} & \textbf{323} $> 6.3758$; \textbf{26} $> 6.4382$ (14 cont.\ + 12 Jacobi $37{\times}41$) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Method-Origin Attribution \& Baseline Audit.}
+Across the 1,075 certified sequences, \textbf{560} originate from $p \equiv 1 \pmod 4$ Legendre waterfalls, \textbf{352} from PMBC continuation polish, \textbf{102} from $p \equiv 3 \pmod 4$ Legendre waterfalls/wrap-flips (including $L=1006$ via $p=947$), and \textbf{61} from same-class Modified Jacobi waterfalls—all 61 originating from the single near-balanced pair $(37, 41)$ ($N = 1{,}517$, covering 61 of the 62 lengths in $[1579, 1640]$ and peaking at $L = 1620$: $E = 203{,}502, F = 6.448094$ and $L = 1622$: $E = 204{,}007, F = 6.448024$). Of the 26 sequences strictly exceeding Baden's $6.4382$ modified-Jacobi benchmark, \textbf{14} are short-length continuation sequences ($L \in [528, 583]$) descending from $F > 7.1$ supercomputer basins and \textbf{12} are $(37, 41)$ Modified Jacobi sequences ($L \in [1599, 1625]$).
+$^{\dagger}$For $L = 1006$~\cite{Dimitrov2022}, literature reports $F = 6.3568$; because $1006 \equiv 6 \pmod 8$ implies $503 \equiv 3 \pmod 4$ odd lags each contributing $C_k^2 \equiv 1 \pmod 4$, every binary sequence of length $1006$ satisfies $E \equiv 3 \pmod 4$, fixing the exact parity-allowed published energy at $E = 79{,}603$ ($F = 6.356770\dots$; conservative floor $79{,}602$ in \texttt{NEW\_RECORDS.tsv}), so our $E = 79{,}491$ is a strict improvement of $-112\,E$ (conservatively $-111\,E$). Both classical BCJ $\pm 1$ baselines are independently audited via \texttt{audit\_baselines.py}: 0 rows worse than \texttt{mdayan8/legendre\_baseline.tsv} across $528\text{--}1100$, 50/50 exact overlap matches on $1051\text{--}1100$, and 64/64 zero undercuts against an exhaustive all-shift sweep over $p \in [0.84L, 1.03L]$ in $1101\text{--}2000$.
+
+\begin{figure}[tp]
+\centering
+\includegraphics[width=\textwidth]{merit_factor_frontier.png}
+\caption{\textbf{Top:} Mid-range gap ($L \in [537, 566]$) and published heuristic search records improved ($L \in [525, 615]$), distinguishing improvements over published search tables (red diamonds) from consistent $\sigma_0 \in \{\pm 1\}$ classical BCJ Legendre improvements (blue circles). \textbf{Bottom:} Zoomed long-length certified archive ($L \in [600, 2000]$) highlighting the 61 $(37, 41)$ Modified Jacobi sequences (green triangles) surpassing Baden's~\cite{Baden2011} $6.4382$ limit around $L \approx 1599\text{--}1625$.}
+\label{fig:frontier}
+\end{figure}
+
+\section{Systematic Negative Results}
+To prevent redundant effort, we summarize negative experiments reproducible from our repository:
+\begin{enumerate}
+\item \textbf{Period-511 m-sequences \& Multi-Root Sidelnikov sequences:} Sweeping all 48 primitive degree-9 polynomials over $\mathbb{F}_2$ (\texttt{mseq\_and\_full\_waterfall.py}) and 2,000 inequivalent roots across primes $487\text{--}557$ and $q = 23^2 = 529$ (\texttt{sidelnikov\_waterfall.py}) confirmed that both families adhere to their $F \to 3.342065\dots$ ceiling~\cite{JedwabSchmidt2010,JedwabKatzSchmidt2013JCTA,Katz2013}, reaching at best $F \approx 4.4$.
+\item \textbf{Opposite-Class Twin-Prime Jacobi ($\chi_{pq}(-1) = -1$) \& Hall's Sextic Residue Sequences:} Twin-prime Jacobi ($29 \times 31 = 899$ in \texttt{jacobi\_hall\_waterfall.py}, plus large-$N$ tests up to $227 \times 229 = 51{,}983$ and $431 \times 433 = 186{,}623$ in \texttt{modified\_\allowbreak jacobi\_\allowbreak waterfall.py}) and Hall's sextic residue ($p = 811, 1051$) yield zero records over Legendre—driven by the $O(1/p)$ raw deficit and weaker $\chi_{pq}(-1) = -1$ descent uplift, in sharp contrast to near-balanced same-class $p \equiv q \pmod 4$ Modified Jacobi.
+\item \textbf{Remaining 9 Middle-Gap Lengths ($540\text{--}547, 554$, \texttt{gap\_closer\_2step.py}):} Central-window 2-bit flips, chained 2-step Run-Shift beams, crossover splicing, Dynamic Lag Weighting, and local GPU Tabu produced 0 improvements over the rigid $p = 503, 523 \equiv 3 \pmod 4$ baselines ($L=554$ sits 8 energy away via $p=521$).
+\item \textbf{Supercomputer Continuation Funnels ($L = 450\text{--}527$ dips \& $L = 573\text{--}581$):} 17M+ steps of 16-core SIMD Skew-SAW (\texttt{skew\_frontier\_578.py}) plus multi-operator GPU escape across the 22 sharpest dips in $450\text{--}527$ (\texttt{attack\_supercomputer\_dips.py}) confirmed tight basin convergence; breaking $F > 7.0$ at $L = 578$ likely requires discovering a new non-continuation basin.
+\end{enumerate}
+
+\section{Limitations, Open Problems, and Data Availability}
+
+Three analytical problems remain open: (1) an unconditional proof of mesoscopic residual continuity $\overline{\mathcal{R}}/L$ in Proposition~\ref{prop:cliff} via Gauss-sum / Fourier asymptotics along the lines of~\cite{JedwabKatzSchmidt2013JCTA}; (2) a closed-form evaluation of the third central moment establishing Empirical Law~1 ($\Skew(\Delta E \mid \Ianti) \approx -c\,\chi_N(-1)$); and (3) an analytical characterization of the $p$- and $q$-periodic exterior outliers enabling same-class Modified Jacobi sequences to surpass Legendre by $+0.07$ in merit factor, and extending that structural mechanism to Baden's~\cite{Baden2011} three- and four-prime Jacobi sequences. On the computational frontier, closing the remaining 9 lengths in $L \in [537, 566]$ and breaking $F > 7.0$ at $L = 578$ remain open targets.
+
+All code, pure-Python exact verifiers, provenance-documented reference tables, figures, and the complete 1,075-row archive (\texttt{results/NEW\_RECORDS.tsv}) are packaged as a self-contained standalone release under MIT (code) and CC BY 4.0 (manuscript/data) licenses at \url{https://github.com/kleinebossie/labs-antipodal-well} (non-mutating verification via \texttt{reproduce\_\allowbreak all.py --mode verify}; full end-to-end reproduction via \texttt{reproduce\_\allowbreak all.py --mode full}).
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

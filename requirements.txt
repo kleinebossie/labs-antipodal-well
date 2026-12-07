@@ -1,0 +1,13 @@
+# Standalone Python dependencies for the LABS Antipodal-Well Research Package
+#
+# Note: Pure-Python exact verification scripts (`verify.py`, `verify_tsv.py`,
+# and `certify_all_records.py`) require ONLY the Python 3.10+ standard library
+# and zero third-party packages.
+#
+# The packages below are needed for GPU/CPU theorem checks (`verify_theorem.py`),
+# baseline audits (`audit_baselines.py`), figure generation (`plot_results.py`),
+# and full discovery reproduction (`reproduce_all.py --mode full`).
+torch>=2.2.0
+numpy>=1.26.0
+matplotlib>=3.8.0
+numba>=0.59.0

@@ -1,0 +1,40 @@
+Dual License for the LABS Antipodal-Well Research Package
+=========================================================
+
+1. Software & Verification Code — MIT License
+---------------------------------------------
+Copyright (c) 2026 Joe Bos
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+2. Manuscript, Figures, and Certified Sequence Datasets — CC BY 4.0
+-------------------------------------------------------------------
+The manuscript (`paper/main.tex`, `paper/main.pdf`, `PAPER_DRAFT.md`, `THEOREM_ANTIPODAL_WELL.md`),
+publication figures (`results/*.png`), and certified datasets (`results/NEW_RECORDS.tsv`,
+`results/world_records_beaten.json`, `results/waterfall_scaling_law.json`,
+`results/midpoint_mechanism.json`, `results/modified_jacobi_analysis.json`) are
+licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0).
+Full license text: https://creativecommons.org/licenses/by/4.0/
+
+3. Third-Party Reference Data
+-----------------------------
+Third-party reference tables inside `reference_data/` (re-verified published benchmark
+tables originally compiled by M. Dayan in `mdayan8/labs-continuation`) retain their
+original MIT license and attribution; see `reference_data/README.md` and
+`reference_data/THIRD_PARTY_MDAYAN8_README.md`.

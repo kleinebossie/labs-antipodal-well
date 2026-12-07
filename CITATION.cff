@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this software, analysis, or certified sequence archive, please cite it as below."
+type: software
+title: "The Antipodal Square-Well Mechanism in Appended Legendre and Modified Jacobi Sequences and a Certified LABS Archive for L = 528..2000"
+authors:
+  - family-names: "Bos"
+    given-names: "Joe"
+    affiliation: "Independent Researcher"
+date-released: "2026-12-06"
+version: "1.0.0"
+license:
+  - MIT
+  - CC-BY-4.0
+repository-code: "https://github.com/kleinebossie/labs-antipodal-well"
+keywords:
+  - "Low Autocorrelation Binary Sequences"
+  - "LABS"
+  - "Golay merit factor"
+  - "Legendre sequences"
+  - "Modified Jacobi sequences"
+  - "Bernasconi model"
+  - "aperiodic autocorrelation"
+abstract: >-
+  Analytical and computational investigation of steepest-descent waterfalls in
+  appended shifted Legendre and modified Jacobi sequences, establishing the
+  exact 3-level disjoint antipodal pairing step function, conditional mesoscopic
+  barrier cliff, unified opposite-sign skewness symmetry controlled by chi_N(-1),
+  and an independently pure-Python integer-certified archive of 1,075 binary
+  sequences for L in [528, 2000] (including 13 beating published heuristic search
+  records and 26 exceeding Baden's 6.4382 modified-Jacobi asymptotic benchmark:
+  14 short-length continuation + 12 Modified Jacobi 37x41).
